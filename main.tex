@@ -1,0 +1,158 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{graphicx}
+
+
+\geometry{margin=2.2cm}
+
+\title{Python Projekt: Ergodische Mittel dynamischer Systeme}
+\author{Tobias Habacker}
+\date{\today}
+
+
+\begin{document}
+
+\maketitle
+
+\section{Dynamische Systeme}
+
+Ein diskretes dynamisches System besteht aus einem Zustandsraum \(X\) und einer Abbildung
+\[
+\varphi : X \to X.
+\]
+Für einen Startpunkt \(x_0 \in X\) entsteht durch wiederholte Anwendung von \(\varphi\) der Orbit
+\[
+x_0,\; \varphi(x_0),\; \varphi^2(x_0),\; \varphi^3(x_0),\dots
+\]
+Dabei beschreibt \(\varphi^n(x_0)\) den Zustand des Systems nach \(n\) Iterationen. Beispiele für solche Systeme sind Kreisrotationen, die Tent Map, Shift-Abbildungen auf endlichen Symbolräumen und die Collatz-Abbildung.
+
+\section{Ergodische Mittel}
+
+Zu einer Observablen
+\[
+f : X \to \mathbb{R}
+\]
+betrachtet man das ergodische Mittel
+\[
+A_n f(x)
+=
+\frac{1}{n}\sum_{k=0}^{n-1} f(\varphi^k(x)) = \frac{1}{n}(f(x) + f(\varphi(x)) + \dots + f(\varphi^{n-1}(x)).
+\]
+Es beschreibt den Zeitmittelwert der Observablen entlang des Orbits von \(x\). In einem bezüglich dem invarianten Maß $\mu$ ergodischen System stimmt dieser Zeitmittelwert für typische Startpunkte mit dem Raummittel überein:
+\[
+A_n f(x) \longrightarrow \int_X f \, d\mu
+\quad \text{für } n \to \infty.
+\]
+Diese Konvergenz ist die zentrale Idee hinter den numerischen Experimenten des Projekts.
+
+\section*{Projektidee}
+
+Das Projekt implementiert verschiedene dynamische Systeme in Python und berechnet numerisch deren ergodische Mittel. Die allgemeine Struktur besteht aus einer Klasse für dynamische Systeme, einer Übergangsfunktion \(\varphi\), einem Startpunkt \(x_0\) und einer Observablen \(f\). Für verschiedene Werte von \(n\) werden die Mittelwerte \(A_n f(x)\) berechnet und graphisch dargestellt. Untersuchte Beispiele sind unter anderem:
+\[
+\varphi(x)=x+\alpha \mod 1
+\]
+für Kreisrotationen,
+\begin{equation*}
+    \varphi(x)=\mu\min(x,1-x) 
+\end{equation*}
+für die Tent Map mit Parameter $\mu \in [0,2]$  sowie die Collatz-Abbildung
+\[
+\varphi: \mathbb{N} \rightarrow \mathbb{N}, \quad
+\varphi(n)=
+\begin{cases}
+n/2, & n \text{ gerade},\\
+3n+1, & n \text{ ungerade}.
+\end{cases}
+\]
+
+\section{Visualisierung}
+
+Für ausgewählte Startwerte werden die Funktionen
+\[
+A_{10}f,\quad A_{25}f,\quad A_{50}f,\quad A_{100}f,\quad \dots
+\]
+berechnet und geplottet. So kann man beobachten, ob sich die Zeitmittel stabilisieren und ob sie sich dem erwarteten Grenzwert annähern. Bei der Tent Map auf \([0,1]\) kann zum Beispiel für
+\[
+f(x)=-4x(1-x)
+\]
+und $\mu = 2$ der theoretische Grenzwert
+\[
+\int_0^1 f(x)\,dx = -\frac{2}{3}
+\]
+mit den numerischen Mittelwerten verglichen werden.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{means_tent.png}
+    \caption{Ergodische Mittel von $f(x)=-4x(1-x)$ bzgl. der Tent Map}
+    \label{fig:means_tent}
+\end{figure}
+
+\section{Numerische Aspekte}
+
+Bei Rechnungen mit Fließkommazahlen können künstliche Effekte auftreten, da Python-Floats nur endlich viele Binärstellen besitzen. Besonders bei der Tent Map können Orbits deshalb numerisch nach \(0\) fallen, obwohl dies nicht das typische Verhalten auf den reellen Zahlen widerspiegelt. Das Projekt berücksichtigt solche Effekte experimentell, etwa durch kleine Regularisierungen oder Neustarts bei numerischen Artefakten.
+\newpage
+\section{Visualisierung auf dem 2d-Torus}
+
+Betrachtet wird eine zweidimensionale Kreisrotation auf dem Torus
+\begin{equation*}
+    \varphi : \mathbb T^2 \to \mathbb T^2,
+\qquad
+\varphi(x,y) = (x+\alpha_1,\; y+\alpha_2) \mod 1,
+\end{equation*}
+mit
+\begin{equation*}
+\alpha =
+(\alpha_1,\alpha_2)
+=
+(\sqrt{2}\mod 1 ,\;\sqrt{3}\mod 1).
+\end{equation*}
+Da die beiden Rotationsparameter $\alpha_1$ und $\alpha_2$ irrational sind, ist zu erwarten, dass typische Orbits den Torus dicht durchlaufen und sich langfristig gleichmäßig verteilen.
+
+\subsection{Orbits der irrationalen Torusrotation}
+Abbildung \ref{fig:orbits_torus} zeigt den Orbit einer zweidimensionalen Kreisrotation auf dem Torus für verschiedene Iterationszahlen. Für kleine \(n\) ist die diskrete Struktur des Orbits noch deutlich sichtbar. Mit wachsendem \(n\) verteilt sich der Orbit zunehmend über die Torusfläche. Dieses Verhalten illustriert die erwartete dichte bzw. gleichverteilte Bewegung.
+\vspace{1cm}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{orbits_torus.png}
+    \caption{Orbits der irrationalen Rotation auf dem Torus}
+    \label{fig:orbits_torus}
+\end{figure}
+\newpage
+\subsection{Ergodische Mittel der Sombrerofunktion}
+\noindent Abbildung \ref{fig:erg_means_torus} zeigt die zugehörigen ergodischen Mittel \(A_n f\) der Sombrerofunktion
+
+\begin{equation*}
+f(x,y)
+=
+\begin{cases}
+1+
+\dfrac{\sin\!\left(30\sqrt{\left(x-\frac12\right)^2+\left(y-\frac12\right)^2}\right)}
+{30\sqrt{\left(x-\frac12\right)^2+\left(y-\frac12\right)^2}},
+&
+(x,y)\neq \left(\frac12,\frac12\right),
+\\[1.2em]
+2,
+&
+(x,y)=\left(\frac12,\frac12\right).
+\end{cases}
+\end{equation*}
+auf dem Torus. Für kleine \(n\) sind die Mittelwerte noch stark vom Startpunkt abhängig und besitzen deutliche lokale Schwankungen. Mit wachsendem \(n\) glätten sich diese Schwankungen, und die Fläche nähert sich dem konstanten Raummittel
+\[
+\int f \, d\mu \approx 1.0095
+\]
+an. Dies veranschaulicht numerisch die Konvergenz der Zeitmittel gegen das Raummittel. Das Raummittel ist in Abbildung \ref{fig:erg_means_torus} als rote Ebene visualisiert.
+\vspace{1cm}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{ergodic_means_torus2.png}
+    \caption{Ergodische Mittel der Sombrerofunktion bzgl. Torusrotation}
+    \label{fig:erg_means_torus}
+\end{figure}
+
+\end{document}
